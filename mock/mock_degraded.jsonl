@@ -1,0 +1,15 @@
+{"delay_ms": 100, "event": {"type": "run_started", "run_id": "mock-degraded", "mode": "MOCK", "product_url": "https://store-c.example/p/x", "budget": {"calls_used": 0, "calls_limit": 12, "promo_used": 3, "promo_cap": 3}}}
+{"delay_ms": 400, "event": {"type": "call", "ts": "$NOW", "server": "strava", "tool": "GET /athlete", "latency_ms": 5020, "status": "error 503", "counts_toward_promo_cap": false}}
+{"delay_ms": 100, "event": {"type": "banner", "kind": "strava_unavailable", "message": "Strava did not answer (synthetic). Enter your shoe and miles to continue."}}
+{"delay_ms": 200, "event": {"type": "need", "source": "strava", "ok": false, "error": "strava_unavailable (synthetic)", "as_of": "$NOW"}}
+{"delay_ms": 400, "event": {"type": "call", "ts": "$NOW", "server": "simplycodes", "tool": "axioms_resolve_checkout", "latency_ms": 300, "status": "merchant_not_found", "counts_toward_promo_cap": false}}
+{"delay_ms": 100, "event": {"type": "banner", "kind": "merchant_not_found", "message": "store-c.example is not in the verified merchant set (synthetic)."}}
+{"delay_ms": 200, "event": {"type": "merchants", "merchants": []}}
+{"delay_ms": 300, "event": {"type": "banner", "kind": "rate_capped", "message": "no promo checks left for this run, so no code was tested (synthetic)."}}
+{"delay_ms": 200, "event": {"type": "deal", "ok": false, "reason": "Promo cap reached before a code could be verified (synthetic).", "as_of": "$NOW"}}
+{"delay_ms": 400, "event": {"type": "call", "ts": "$NOW", "server": "store-page", "tool": "GET product page (JSON-LD)", "latency_ms": 10000, "status": "timeout", "counts_toward_promo_cap": false}}
+{"delay_ms": 100, "event": {"type": "banner", "kind": "price_unavailable", "message": "the store page did not return a price (synthetic)."}}
+{"delay_ms": 200, "event": {"type": "price", "merchant_domain": "store-c.example", "product_url": "https://store-c.example/p/x", "price": null, "currency": null, "availability": null, "as_of": "$NOW", "ok": false, "error": "timeout: no response within 10s"}}
+{"delay_ms": 400, "event": {"type": "verdict", "verdict": "UNVERIFIED", "headline": "We could not verify enough to recommend buying.", "why": ["Shoe mileage unavailable", "Merchant not found", "No live price"], "what_would_change": ["Enter your miles manually", "Try a merchant we can verify"]}}
+{"delay_ms": 200, "event": {"type": "unverified", "items": [{"item": "Shoe mileage", "reason": "Strava unavailable"}, {"item": "Merchant trust", "reason": "merchant not found"}, {"item": "Any promo code", "reason": "promo cap reached"}, {"item": "Live price", "reason": "store page timed out"}]}}
+{"delay_ms": 100, "event": {"type": "done"}}

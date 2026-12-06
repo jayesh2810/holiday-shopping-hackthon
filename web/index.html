@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MileCheck</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Core rules live here so the page stays readable if the Tailwind CDN is unreachable. */
+  html { font-size: 18px; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #f1f5f9; margin: 0; }
+  .card { background: #fff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 18px 20px; }
+  .card h2 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 800; color: #475569; margin: 0 0 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; border: 2px solid; cursor: pointer; background: #fff; white-space: nowrap; vertical-align: middle; }
+  .chip-src { display: block; font-size: .78rem; color: #334155; margin-top: 4px; }
+  .skel { background: linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%); background-size: 200% 100%; animation: sk 1.2s infinite; border-radius: 8px; height: 1.4rem; margin: 8px 0; }
+  @keyframes sk { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none } }
+  .muted { color: #475569; }
+  .nv { color: #475569; font-style: italic; }
+  .log { background: #0b1220; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .8rem; border-radius: 10px; padding: 12px; height: min(420px, 48vh); overflow-y: auto; }
+  .log-row { display: grid; grid-template-columns: 4.6rem 1fr 4rem; gap: 8px; padding: 3px 0; border-bottom: 1px solid #1e293b; }
+  .btn { font-weight: 800; border-radius: 12px; border: 2px solid #0f172a; padding: 10px 18px; background: #fff; cursor: pointer; }
+  .btn-primary { background: #0f172a; color: #fff; font-size: 1.25rem; padding: 14px 28px; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn:focus-visible, .chip:focus-visible, input:focus-visible { outline: 4px solid #2563eb; outline-offset: 2px; }
+  input[type=text], input[type=url], input[type=number] { border: 2px solid #64748b; border-radius: 10px; padding: 10px 12px; font-size: 1rem; width: 100%; box-sizing: border-box; background: #fff; }
+  .banner { border: 2px solid #92400e; background: #fffbeb; color: #78350f; border-radius: 12px; padding: 10px 16px; font-weight: 700; margin-bottom: 10px; }
+  .badge { font-weight: 900; letter-spacing: .1em; border-radius: 10px; padding: 8px 18px; border: 3px solid; font-size: 1.1rem; }
+  .bar { position: relative; height: 22px; background: #e2e8f0; border-radius: 999px; overflow: hidden; border: 2px solid #94a3b8; }
+  .bar > .zone { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg,#fde68a,#fde68a 6px,#fcd34d 6px,#fcd34d 12px); }
+  .bar > .fill { position: absolute; top: 0; bottom: 0; left: 0; background: #0f172a; }
+  .grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; align-items: start; }
+  @media (max-width: 1000px) { .grid2 { grid-template-columns: 1fr; } }
+  .stack > * + * { margin-top: 16px; }
+  .big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+  .verdict { border-width: 4px; }
+  .verdict .word { font-size: 3.4rem; font-weight: 900; line-height: 1; letter-spacing: .02em; }
+  ul.tight { margin: 6px 0 0; padding-left: 1.2rem; } ul.tight li { margin: 4px 0; }
+  dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 0; } dl.kv dt { font-weight: 700; color: #334155; } dl.kv dd { margin: 0; word-break: break-word; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div style="max-width:1500px;margin:0 auto;padding:18px 22px 40px">
+  <header class="row" style="justify-content:space-between;margin-bottom:14px;position:sticky;top:0;z-index:5;background:#f1f5f9;padding:8px 0">
+    <div>
+      <div style="font-size:2rem;font-weight:900;line-height:1">MileCheck</div>
+      <div class="muted" style="font-weight:600">Should I buy these running shoes now? Evidence first. Willing to say "don't buy yet".</div>
+    </div>
+    <div class="row"><a id="verdictPill" class="badge" href="#verdictCard" hidden style="text-decoration:none"></a><div id="modeBadge" class="badge" role="status" aria-live="polite">IDLE</div></div>
+  </header>
+
+  <section class="card" style="margin-bottom:14px">
+    <form id="runForm" class="row" style="align-items:flex-end">
+      <label style="flex:1;min-width:320px"><span style="font-weight:800">Product page URL</span>
+        <input id="productUrl" type="url" list="heroUrls" placeholder="https://store.example/product" required>
+        <datalist id="heroUrls"></datalist>
+      </label>
+      <button id="runBtn" class="btn btn-primary" type="submit">Run MileCheck</button>
+    </form>
+    <div class="row" style="margin-top:10px">
+      <span id="heroLine" class="muted"></span>
+      <button id="manualToggle" class="btn" type="button" aria-expanded="false" aria-controls="manualForm" style="margin-left:auto;padding:6px 12px;font-size:.85rem">Enter shoe + miles manually</button>
+    </div>
+    <div id="manualForm" hidden class="row" style="margin-top:12px;align-items:flex-end">
+      <label style="flex:2;min-width:220px"><span style="font-weight:800">Shoe</span><input id="manualShoe" type="text" placeholder="Brand and model"></label>
+      <label style="flex:1;min-width:140px"><span style="font-weight:800">Miles on them</span><input id="manualMiles" type="number" min="0" step="1" placeholder="0"></label>
+      <span class="muted" style="flex:2;min-width:220px">Manual entries are labeled SELF_REPORTED. Used when Strava is unavailable.</span>
+    </div>
+  </section>
+
+  <div id="banners" aria-live="assertive"></div>
+
+  <div class="grid2">
+    <main class="stack">
+      <section class="card" id="needCard"><h2>1 · Your shoes</h2><div class="body"></div></section>
+      <section class="card" id="merchantsCard"><h2>2 · Merchants, ranked</h2><div class="body"></div></section>
+      <section class="card" id="dealCard"><h2>3 · Deal</h2><div class="body"></div></section>
+      <section class="card" id="priceCard"><h2>4 · Live price</h2><div class="body"></div></section>
+      <section class="card verdict" id="verdictCard" aria-live="polite"><h2>Verdict</h2><div class="body"></div></section>
+    </main>
+    <aside class="stack" style="position:sticky;top:72px">
+      <section class="card" id="budgetCard"><h2>Call budget</h2><div class="body"></div></section>
+      <section class="card"><h2>Live call log</h2><div id="log" class="log" role="log" aria-label="MCP call log"></div></section>
+    </aside>
+  </div>
+
+  <section class="card" id="unverifiedCard" style="margin-top:18px;border-color:#0f172a"><h2>What we couldn't verify</h2><div class="body"></div></section>
+  <footer class="muted" style="margin-top:14px;font-size:.85rem">
+    <span id="stravaAttr">Powered by Strava</span> · Shoe mileage is shown only to the athlete on this screen and is not stored or sent to any AI model. · Prices come from the store page at the time shown. Nothing here is estimated savings.
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
