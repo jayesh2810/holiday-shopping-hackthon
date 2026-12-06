@@ -1,0 +1,17 @@
+# Hero product for the MileCheck demo. Verified with curl on 2026-12-06 (PT):
+# each page returns HTTP 200 to a plain browser User-Agent and exposes a JSON-LD price.
+# Domains are taken from the product URLs below, not guessed.
+shoe_model: "Brooks Ghost 18 (Men's)"
+retailers:
+  - name: "Zappos"
+    domain: "zappos.com"
+    product_url: "https://www.zappos.com/p/mens-brooks-ghost-18-black-grey-white/product/10041249/color/4564"
+    # JSON-LD shape: Product -> offers: Offer (price as string)
+  - name: "Fleet Feet"
+    domain: "fleetfeet.com"
+    product_url: "https://www.fleetfeet.com/products/mens-brooks-ghost-18"
+    # JSON-LD shape: Product -> offers: AggregateOffer (lowPrice/highPrice)
+  - name: "Foot Locker"
+    domain: "footlocker.com"
+    product_url: "https://www.footlocker.com/product/brooks-ghost-18-mens/4931D090.html"
+    # JSON-LD shape: ProductGroup -> hasVariant[] -> Product -> offers: Offer

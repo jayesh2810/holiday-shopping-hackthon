@@ -9,3 +9,5 @@ dist/
 .next/
 .DS_Store
 .claude/settings.local.json
+config.env
+.secrets/
